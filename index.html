@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MH-SET Physics Prep — Mock Test Platform</title>
+    
+    <!-- KaTeX CDN for ultra-fast LaTeX formula rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    
+    <!-- Chart.js CDN for visual analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="src/style.css">
+    
+    <!-- Structured Mock Test database -->
+    <script src="src/data/questions.js"></script>
+    
+    <!-- Main Application script -->
+    <script src="src/app.js"></script>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- HEADER PANEL -->
+        <header>
+            <div class="logo-section">
+                <h1>MH-SET Physical Sciences</h1>
+                <p>Interactive Mock Test & Analytical Diagnostics Hub</p>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <button id="reset-all-btn" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;">Reset Progress 🔄</button>
+                <div style="font-size: 13px; font-weight:600; padding:6px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background-color: var(--primary-bg); color: var(--primary-color);">
+                    ⏱️ Target: 60s / Question
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================================================== -->
+        <!-- VIEW 1: HOME BENTO DASHBOARD -->
+        <!-- ==================================================== -->
+        <div id="dashboard-view" class="view-panel active">
+            <div id="dashboard-bento-grid" class="bento-grid">
+                <!-- Dynamically populated by app.js: Global stats, D1-D9 cards, and Weak topics -->
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- VIEW 2: MODE SELECTION VIEW -->
+        <!-- ==================================================== -->
+        <div id="mode-select-view" class="view-panel">
+            <button class="btn-back">◀ Back to Dashboard</button>
+            <div class="mode-select-box">
+                <h2 id="mode-domain-title">D1: Mathematical Methods</h2>
+                <p>Choose your training model for this domain:</p>
+                <div class="mode-options-grid">
+                    <button class="mode-option-btn" id="select-similar-btn">
+                        <div class="mode-title">🎯 Similar Mock Tests</div>
+                        <div class="mode-desc">Contains 10 test papers focusing on repeating question types. Best for mastering problem-solving patterns.</div>
+                    </button>
+                    <button class="mode-option-btn" id="select-different-btn">
+                        <div class="mode-title">🌀 Different Mock Tests</div>
+                        <div class="mode-desc">Contains 5 test papers with mixed and varied concepts. Best for evaluating overall exam adaptability.</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- VIEW 3: TEST LOBBY VIEW -->
+        <!-- ==================================================== -->
+        <div id="lobby-view" class="view-panel">
+            <button class="btn-back">◀ Back to Options</button>
+            <div class="lobby-header">
+                <h2 id="lobby-title">D1: Mathematical Methods</h2>
+                <p id="lobby-meta" class="text-muted"></p>
+            </div>
+            <div id="lobby-test-list" class="test-grid">
+                <!-- Dynamically populated by app.js: 10 Similar or 5 Different cards -->
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- VIEW 4: ACTIVE TESTING INTERFACE -->
+        <!-- ==================================================== -->
+        <div id="test-view" class="view-panel">
+            <button class="btn-back">◀ Exit Test</button>
+            <div class="exam-layout">
+                <!-- Left panel (Question & choices) -->
+                <div class="question-panel">
+                    <div class="question-meta-row">
+                        <span id="question-number-badge" class="question-num-badge">Question 1 of 11</span>
+                        <span id="frequency-badge" class="frequency-badge">Asked in 4/6 papers</span>
+                    </div>
+                    <div id="question-text-box" class="question-text-box">
+                        <!-- Rendered Math Question text -->
+                    </div>
+                    <div id="options-list" class="options-list">
+                        <!-- Choices cards A, B, C, D -->
+                    </div>
+                    
+                    <!-- Instant feedback box (visible in Practice mode only) -->
+                    <div id="instant-feedback-container"></div>
+                    
+                    <!-- Prev, Next, Check, Submit Controls -->
+                    <div id="exam-action-controls" class="exam-controls"></div>
+                </div>
+                
+                <!-- Right panel (Timer & Question Palette navigation) -->
+                <div class="exam-sidebar">
+                    <div class="timer-box">
+                        <div class="timer-label">TIME REMAINING</div>
+                        <div id="timer-value" class="timer-val">00:00</div>
+                    </div>
+                    <div class="palette-box">
+                        <h4>Question Navigator</h4>
+                        <div id="question-palette-grid" class="palette-grid">
+                            <!-- Question numbers -->
+                        </div>
+                        <div class="palette-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot unvisited"></span>
+                                <span>Unvisited</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot visited"></span>
+                                <span>Visited</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot answered"></span>
+                                <span>Answered</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot marked"></span>
+                                <span>Marked for Review</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- VIEW 5: PERFORMANCE ANALYTICS & REVIEW -->
+        <!-- ==================================================== -->
+        <div id="analytics-view" class="view-panel">
+            <button class="btn-back">◀ Back to Dashboard</button>
+            <div class="results-header">
+                <h2 id="analytics-test-title">Similar Test 1 Analysis</h2>
+                <p class="text-muted">Post-exam diagnostics, accuracy analytics, and speed profile.</p>
+            </div>
+            
+            <div class="results-grid">
+                <!-- Accuracy stats panel -->
+                <div class="result-panel-box">
+                    <h3>🏆 Accuracy Diagnostics</h3>
+                    <div class="score-summary-grid">
+                        <div class="summary-score-large">
+                            <div id="analytics-score-val" class="score-val">18 / 22</div>
+                            <div class="score-label">Final Score Obtained</div>
+                        </div>
+                        <div class="stat-item">
+                            <div id="analytics-accuracy-pct" class="stat-val" style="color: var(--success-color)">82%</div>
+                            <div class="stat-label">Accuracy Rate</div>
+                        </div>
+                        <div class="stat-item">
+                            <div id="analytics-correct-val" class="stat-val" style="color: var(--success-color)">9</div>
+                            <div class="stat-label">Correct Answers</div>
+                        </div>
+                        <div class="stat-item">
+                            <div id="analytics-incorrect-val" class="stat-val" style="color: var(--danger-color)">2</div>
+                            <div class="stat-label">Incorrect Answers</div>
+                        </div>
+                        <div class="stat-item">
+                            <div id="analytics-unanswered-val" class="stat-val" style="color: var(--text-muted)">0</div>
+                            <div class="stat-label">Unanswered</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Accuracy Donut Chart -->
+                    <div class="chart-container">
+                        <canvas id="scoreDoughnutChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Speed & Subdomain Analytics -->
+                <div class="result-panel-box">
+                    <h3>⏱️ Solve Speed profile</h3>
+                    <div class="score-summary-grid">
+                        <div class="stat-item">
+                            <div id="analytics-time-val" class="stat-val">7m 30s</div>
+                            <div class="stat-label">Total Duration</div>
+                        </div>
+                        <div class="stat-item">
+                            <div id="analytics-speed-val" class="stat-val">41s</div>
+                            <div class="stat-label">Avg. Solve Speed / Question</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Subdomain Speed Bar Chart -->
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="speedBarChart"></canvas>
+                    </div>
+                    
+                    <!-- Smart Diagnostic feedback boxes -->
+                    <div id="analytics-diagnostics" class="diagnostics-box"></div>
+                </div>
+            </div>
+            
+            <!-- Question Review section -->
+            <div class="result-panel-box" style="margin-top: 24px;">
+                <h3>🔍 Detailed Question-by-Question Review</h3>
+                <div id="analytics-review-list" class="review-list">
+                    <!-- Cards representing every question and correct/incorrect status -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
